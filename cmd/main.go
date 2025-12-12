@@ -32,6 +32,8 @@ func main() {
 
 	server.GET("/products", productController.GetProducts)
 	server.POST("/product/create", productController.CreateProduct)
+	// insere param de produto na rota
+	server.GET("/product/:id", productController.GetProductById)
 
 	// Inicializa o servidor
 	server.Run(":8000")

@@ -4,6 +4,7 @@ import (
 	"go-api/model"
 	"go-api/usecase"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -46,4 +47,41 @@ func (p *productController) CreateProduct(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusCreated, insertedProduct)
+}
+
+func (pc *productController) GetProductById(ctx *gin.Context) {
+	// extrai param da rota
+	id := ctx.Param("id")
+
+	//tratamento de erro de param
+	if id == "" {
+		response := model.Response{Message: "id param is required"}
+
+		ctx.JSON(http.StatusBadRequest, response)
+		return
+	}
+
+	product_id, err := strconv.Atoi(id)
+
+	if err != nil {
+		response := model.Response{Message: "id param must be an integer"}
+
+		ctx.JSON(http.StatusBadRequest, response)
+		return
+	}
+
+	product, err := pc.productUsecase.GetProductById(product_id)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	if product == nil {
+		response := model.Response{Message: "product not found"}
+
+		ctx.JSON(http.StatusNotFound, response)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, product)
 }
