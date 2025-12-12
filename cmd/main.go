@@ -2,6 +2,9 @@ package main
 
 import (
 	"go-api/controller"
+	"go-api/db"
+	"go-api/repository"
+	"go-api/usecase"
 
 	"github.com/gin-gonic/gin"
 )
@@ -9,9 +12,17 @@ import (
 func main() {
 	server := gin.Default()
 
-	// initialize Controllers
+	dbConn, err := db.ConnectDB()
+	if err != nil {
+		panic(err)
+	}
 
-	productController := controller.NewProductController()
+	// initialize repositories
+	ProductRepository := repository.NewProductRepository(dbConn)
+	// initalize usecases
+	ProductUsecase := usecase.NewProductUsecase(ProductRepository)
+	// initialize Controllers
+	productController := controller.NewProductController(ProductUsecase)
 
 	server.GET("/ping", func(ctx *gin.Context) {
 		ctx.JSON(200, gin.H{
@@ -21,5 +32,6 @@ func main() {
 
 	server.GET("/products", productController.GetProducts)
 
+	// Inicializa o servidor
 	server.Run(":8000")
 }

@@ -1,22 +1,27 @@
 package controller
 
 import (
-	"go-api/model"
+	"go-api/usecase"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
-type productController struct{}
+type productController struct {
+	productUsecase usecase.ProductUsecase
+}
 
-func NewProductController() productController {
-	return productController{}
+func NewProductController(usecase usecase.ProductUsecase) productController {
+	return productController{
+		productUsecase: usecase,
+	}
 }
 
 func (pc *productController) GetProducts(ctx *gin.Context) {
-	products := []model.Product{
-		{ID: 1, Name: "Product A", Price: 10.0},
-		{ID: 2, Name: "Product B", Price: 20.0},
+	products, err := pc.productUsecase.GetProducts()
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
 	}
 	ctx.JSON(http.StatusOK, products)
 }
