@@ -31,6 +31,7 @@ func main() {
 	})
 
 	server.GET("/products", productController.GetProducts)
+	server.POST("/product/create", productController.CreateProduct)
 
 	// Inicializa o servidor
 	server.Run(":8000")
